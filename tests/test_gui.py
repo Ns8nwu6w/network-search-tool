@@ -23,3 +23,10 @@ class GuiApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GuiCalculatorTests(unittest.TestCase):
+    def test_subnet_api(self):
+        status, payload = handle_api("/api/subnet", {"target": ["192.168.1.0/24"]})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["result"]["usable_hosts"], 254)

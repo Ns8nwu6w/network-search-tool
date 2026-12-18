@@ -20,7 +20,23 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from network_search import COMMON_PORTS, discover, local_info, lookup, parse_ports, scan_ports
+from network_search import (
+    COMMON_PORTS,
+    convert_units,
+    country_by_ip,
+    discover,
+    local_info,
+    lookup,
+    mask_info,
+    parse_ports,
+    ping_host,
+    proxy_check,
+    reverse_lookup,
+    scan_ports,
+    subnet_info,
+    traceroute,
+    whois_lookup,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
@@ -76,6 +92,46 @@ def handle_api(path: str, query: dict[str, list[str]]) -> tuple[int, dict]:
             timeout = bounded_float(first(query, "timeout"), 1.0, 0.2, 3.0)
             results = scan_ports(host, ports, timeout=timeout, workers=64)
             return 200, {"ok": True, "result": [asdict(result) for result in results]}
+
+        simple_routes = {
+            "/api/whois": lambda target: whois_lookup(target),
+            "/api/reverse": lambda target: reverse_lookup(target),
+            "/api/country": lambda target: country_by_ip(target),
+            "/api/subnet": lambda target: subnet_info(target),
+            "/api/mask": lambda target: mask_info(target),
+        }
+        if path in simple_routes:
+            target = first(query, "target")
+            if not target:
+                return 400, {"ok": False, "error": "أدخل القيمة المطلوبة."}
+            return 200, {"ok": True, "result": simple_routes[path](target)}
+
+        if path == "/api/ping":
+            host = first(query, "host")
+            if not host:
+                return 400, {"ok": False, "error": "أدخل اسم الجهاز أو عنوان IP."}
+            timeout = bounded_float(first(query, "timeout"), 1.0, 0.2, 3.0)
+            return 200, {"ok": True, "result": ping_host(host, count=4, timeout=timeout)}
+
+        if path == "/api/traceroute":
+            host = first(query, "host")
+            if not host:
+                return 400, {"ok": False, "error": "أدخل اسم الجهاز أو عنوان IP."}
+            return 200, {"ok": True, "result": traceroute(host)}
+
+        if path == "/api/convert":
+            text = first(query, "target")
+            parts = text.split()
+            if len(parts) != 2:
+                return 400, {"ok": False, "error": "اكتب القيمة والوحدة، مثل 100 Mbps."}
+            return 200, {"ok": True, "result": convert_units(float(parts[0]), parts[1])}
+
+        if path == "/api/proxy":
+            proxy = first(query, "proxy")
+            if not proxy:
+                return 400, {"ok": False, "error": "أدخل رابط البروكسي."}
+            target = first(query, "target", "http://example.com/")
+            return 200, {"ok": True, "result": proxy_check(proxy, target)}
 
         return 404, {"ok": False, "error": "المسار غير موجود."}
     except (ValueError, socket.gaierror) as error:

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="أداة عربية لبحث DNS ومعلومات IP وفحص مواقع الويب من المتصفح.">
+  <meta name="description" content="أداة عربية لبحث DNS وWHOIS ومعلومات IP وفحص مواقع الويب وحاسبات الشبكات من المتصفح.">
   <title>أداة بحث الشبكات</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,12 +13,12 @@
       <div class="hero-icon" aria-hidden="true">⌁</div>
       <div>
         <h1>أداة بحث الشبكات</h1>
-        <p>ابحث عن DNS ومعلومات IP، وافحص وصول مواقع الويب مباشرة من المتصفح.</p>
+        <p>WHOIS وDNS ومعلومات IP وقياس الاتصال وحاسبات الشبكات مباشرة من المتصفح.</p>
       </div>
     </header>
 
     <section class="notice">
-      هذه نسخة المتصفح العامة. اكتشاف أجهزة الشبكة المحلية وفحص المنافذ الداخلية يحتاجان النسخة المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى شبكتك الخاصة.
+      هذه نسخة المتصفح العامة. اكتشاف الشبكة المحلية وفحص المنافذ الداخلية وTraceroute وفحص البروكسي تحتاج النسخة المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى شبكتك الخاصة.
     </section>
 
     <section class="grid">
@@ -26,6 +26,15 @@
         <h2>معلومات اتصالي</h2>
         <p>عرض عنوان IP العام ومعلومات الاتصال والمتصفح.</p>
         <button type="button" data-action="info">عرض المعلومات</button>
+      </article>
+
+      <article class="card">
+        <h2>WHOIS</h2>
+        <label>
+          اسم النطاق أو عنوان IP
+          <input id="whois-target" type="text" placeholder="example.com أو 8.8.8.8" autocomplete="off">
+        </label>
+        <button type="button" data-action="whois">بحث WHOIS</button>
       </article>
 
       <article class="card">
@@ -38,6 +47,34 @@
       </article>
 
       <article class="card">
+        <h2>البحث العكسي Reverse Lookup</h2>
+        <label>
+          عنوان IP
+          <input id="reverse-target" type="text" placeholder="8.8.8.8" autocomplete="off">
+        </label>
+        <button type="button" data-action="reverse">بحث عكسي</button>
+      </article>
+
+      <article class="card">
+        <h2>الدولة من IP</h2>
+        <label>
+          عنوان IP
+          <input id="country-target" type="text" placeholder="8.8.8.8" autocomplete="off">
+        </label>
+        <button type="button" data-action="country">معرفة الدولة</button>
+      </article>
+
+      <article class="card">
+        <h2>Ping للموقع</h2>
+        <p>قياس زمن الوصول إلى موقع ويب أربع مرات من متصفحك.</p>
+        <label>
+          رابط الموقع أو اسم النطاق
+          <input id="ping-target" type="text" placeholder="example.com" autocomplete="off">
+        </label>
+        <button type="button" data-action="ping">بدء Ping</button>
+      </article>
+
+      <article class="card">
         <h2>فحص موقع ويب</h2>
         <label>
           رابط الموقع أو اسم النطاق
@@ -47,8 +84,41 @@
       </article>
 
       <article class="card">
-        <h2>الشبكة المحلية والمنافذ</h2>
-        <p>لاكتشاف الأجهزة داخل شبكتك وفحص منافذها، شغّل النسخة المحلية من المستودع:</p>
+        <h2>قياس سرعة التحميل</h2>
+        <p>تنزيل ملف اختبار صغير من Cloudflare وقياس السرعة وزمن الاستجابة.</p>
+        <button type="button" data-action="bandwidth">قياس السرعة</button>
+      </article>
+
+      <article class="card">
+        <h2>حاسبة الشبكة</h2>
+        <label>
+          الشبكة بصيغة CIDR
+          <input id="network-cidr" type="text" placeholder="192.168.1.0/24" autocomplete="off">
+        </label>
+        <button type="button" data-action="network">حساب الشبكة</button>
+      </article>
+
+      <article class="card">
+        <h2>حاسبة قناع الشبكة</h2>
+        <label>
+          البادئة أو القناع
+          <input id="mask-value" type="text" placeholder="/24 أو 255.255.255.0" autocomplete="off">
+        </label>
+        <button type="button" data-action="mask">حساب القناع</button>
+      </article>
+
+      <article class="card">
+        <h2>محول الوحدات</h2>
+        <label>
+          القيمة والوحدة
+          <input id="unit-value" type="text" placeholder="100 Mbps أو 2 GB" autocomplete="off">
+        </label>
+        <button type="button" data-action="units">تحويل</button>
+      </article>
+
+      <article class="card">
+        <h2>الأدوات المحلية</h2>
+        <p>Traceroute وفحص المنافذ والبروكسي واكتشاف الشبكة المحلية تعمل في النسخة المحلية:</p>
         <pre class="command" dir="ltr">python3 gui.py</pre>
         <button type="button" data-action="local">عرض التعليمات</button>
       </article>

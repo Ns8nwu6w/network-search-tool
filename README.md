@@ -9,8 +9,10 @@ authorized to test.
 ## Features / المميزات
 
 - اكتشاف الأجهزة التي تستجيب داخل شبكة محلية
-- البحث عن معلومات اسم النطاق أو عنوان IP
-- فحص منافذ TCP الشائعة أو منافذ محددة
+- WHOIS/RDAP وبحث DNS والبحث العكسي ومعرفة الدولة من IP
+- Ping وTraceroute وفحص منافذ TCP والبروكسي
+- قياس سرعة التحميل في نسخة المتصفح
+- حاسبة الشبكة وقناع الشبكة ومحول الوحدات
 - عرض اسم الجهاز وعنوان IP المحلي
 - إخراج النتائج بصيغة JSON
 - واجهة ويب عربية سهلة الاستخدام
@@ -25,9 +27,10 @@ authorized to test.
 
 https://ns8nwu6w.github.io/network-search-tool/
 
-تعمل هذه النسخة مباشرة من المتصفح لبحث DNS ومعلومات IP العامة وفحص وصول
-مواقع الويب. اكتشاف الشبكة المحلية وفحص المنافذ الداخلية يحتاجان النسخة
-المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى الشبكات الخاصة.
+تعمل هذه النسخة مباشرة من المتصفح لبحث WHOIS وDNS والبحث العكسي ومعلومات
+IP والدولة وPing لمواقع الويب وقياس سرعة التحميل وحاسبات الشبكات.
+اكتشاف الشبكة المحلية وTraceroute وفحص المنافذ الداخلية والبروكسي تحتاج
+النسخة المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى الشبكات الخاصة.
 
 ## Graphical interface / الواجهة الرسومية
 
@@ -77,6 +80,25 @@ Check specific ports or a range:
 
 ```bash
 python3 network_search.py ports 192.168.1.1 --ports 22,80,443,8000-8010
+```
+
+WHOIS, ping, traceroute, reverse lookup, and country lookup:
+
+```bash
+python3 network_search.py whois example.com
+python3 network_search.py ping 192.168.1.1
+python3 network_search.py traceroute example.com
+python3 network_search.py reverse 8.8.8.8
+python3 network_search.py country 8.8.8.8
+```
+
+Network calculators and proxy check:
+
+```bash
+python3 network_search.py subnet 192.168.1.0/24
+python3 network_search.py mask /24
+python3 network_search.py convert 100 Mbps
+python3 network_search.py proxy-check http://127.0.0.1:8080
 ```
 
 ## Safety / السلامة

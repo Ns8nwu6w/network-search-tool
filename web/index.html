@@ -12,58 +12,27 @@
       <div class="hero-icon" aria-hidden="true">⌁</div>
       <div>
         <h1>أداة بحث الشبكات</h1>
-        <p>اكتشف الأجهزة، وابحث عن IP وDNS، وافحص المنافذ من واجهة واحدة.</p>
+        <p>WHOIS وPing وTraceroute وDNS وفحص المنافذ والبروكسي وحاسبات الشبكات.</p>
       </div>
     </header>
-
-    <section class="notice">
-      استخدم الأداة فقط على الشبكات والأجهزة التي تملكها أو لديك إذن صريح باختبارها.
-    </section>
-
+    <section class="notice">استخدم الأداة فقط على الشبكات والأجهزة التي تملكها أو لديك إذن صريح باختبارها.</section>
     <section class="grid">
-      <article class="card">
-        <h2>معلومات جهازي</h2>
-        <p>عرض اسم الجهاز وعنوان IP المحلي.</p>
-        <button type="button" data-action="info">عرض المعلومات</button>
-      </article>
-
-      <article class="card">
-        <h2>بحث IP / DNS</h2>
-        <label>
-          اسم النطاق أو عنوان IP
-          <input id="lookup-target" type="text" placeholder="example.com أو 192.168.1.1" autocomplete="off">
-        </label>
-        <button type="button" data-action="lookup">بحث</button>
-      </article>
-
-      <article class="card">
-        <h2>اكتشاف أجهزة الشبكة</h2>
-        <label>
-          نطاق الشبكة CIDR
-          <input id="discover-network" type="text" placeholder="192.168.1.0/24" autocomplete="off">
-        </label>
-        <button type="button" data-action="discover">بدء الاكتشاف</button>
-      </article>
-
-      <article class="card">
-        <h2>فحص المنافذ</h2>
-        <label>
-          الجهاز أو عنوان IP
-          <input id="ports-host" type="text" placeholder="192.168.1.1" autocomplete="off">
-        </label>
-        <label>
-          المنافذ <span class="hint">(اختياري)</span>
-          <input id="ports-list" type="text" placeholder="22,80,443 أو 8000-8010" autocomplete="off">
-        </label>
-        <button type="button" data-action="ports">فحص المنافذ</button>
-      </article>
+      <article class="card"><h2>معلومات جهازي</h2><p>اسم الجهاز وعنوان IP المحلي.</p><button data-action="info">عرض المعلومات</button></article>
+      <article class="card"><h2>WHOIS</h2><label>النطاق أو IP<input id="whois-target" placeholder="example.com أو 8.8.8.8"></label><button data-action="whois">بحث WHOIS</button></article>
+      <article class="card"><h2>بحث DNS / IP</h2><label>النطاق أو IP<input id="lookup-target" placeholder="example.com أو 192.168.1.1"></label><button data-action="lookup">بحث</button></article>
+      <article class="card"><h2>البحث العكسي</h2><label>عنوان IP<input id="reverse-target" placeholder="8.8.8.8"></label><button data-action="reverse">بحث عكسي</button></article>
+      <article class="card"><h2>الدولة من IP</h2><label>عنوان IP<input id="country-target" placeholder="8.8.8.8"></label><button data-action="country">معرفة الدولة</button></article>
+      <article class="card"><h2>Ping</h2><label>الجهاز أو IP<input id="ping-host" placeholder="192.168.1.1"></label><button data-action="ping">بدء Ping</button></article>
+      <article class="card"><h2>Traceroute</h2><label>الجهاز أو IP<input id="traceroute-host" placeholder="example.com"></label><button data-action="traceroute">تتبع المسار</button></article>
+      <article class="card"><h2>اكتشاف أجهزة الشبكة</h2><label>نطاق CIDR<input id="discover-network" placeholder="192.168.1.0/24"></label><button data-action="discover">بدء الاكتشاف</button></article>
+      <article class="card"><h2>فحص المنافذ</h2><label>الجهاز أو IP<input id="ports-host" placeholder="192.168.1.1"></label><label>المنافذ <span class="hint">(اختياري)</span><input id="ports-list" placeholder="22,80,443"></label><button data-action="ports">فحص المنافذ</button></article>
+      <article class="card"><h2>فحص البروكسي</h2><label>رابط البروكسي<input id="proxy-url" placeholder="http://127.0.0.1:8080"></label><button data-action="proxy">فحص البروكسي</button></article>
+      <article class="card"><h2>حاسبة الشبكة</h2><label>الشبكة CIDR<input id="network-cidr" placeholder="192.168.1.0/24"></label><button data-action="subnet">حساب الشبكة</button></article>
+      <article class="card"><h2>حاسبة قناع الشبكة</h2><label>البادئة أو القناع<input id="mask-value" placeholder="/24 أو 255.255.255.0"></label><button data-action="mask">حساب القناع</button></article>
+      <article class="card"><h2>محول الوحدات</h2><label>القيمة والوحدة<input id="unit-value" placeholder="100 Mbps أو 2 GB"></label><button data-action="convert">تحويل</button></article>
     </section>
-
     <section class="results" aria-live="polite">
-      <div class="results-header">
-        <h2>النتائج</h2>
-        <button id="clear-results" class="secondary" type="button">مسح</button>
-      </div>
+      <div class="results-header"><h2>النتائج</h2><button id="clear-results" class="secondary" type="button">مسح</button></div>
       <div id="status" class="status">اختر عملية للبدء.</div>
       <pre id="output" dir="ltr"></pre>
     </section>

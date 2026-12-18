@@ -164,3 +164,9 @@ pre {
   .grid { grid-template-columns: 1fr; }
   .card, .results { padding: 18px; }
 }
+
+pre.command {
+  min-height: 0;
+  margin: 14px 0;
+  padding: 12px 14px;
+}

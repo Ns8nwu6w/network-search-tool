@@ -22,3 +22,25 @@ class NetworkSearchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CalculatorTests(unittest.TestCase):
+    def test_subnet_info(self):
+        from network_search import subnet_info
+
+        result = subnet_info("192.168.1.10/24")
+        self.assertEqual(result["network_address"], "192.168.1.0")
+        self.assertEqual(result["broadcast_address"], "192.168.1.255")
+        self.assertEqual(result["usable_hosts"], 254)
+
+    def test_mask_info(self):
+        from network_search import mask_info
+
+        self.assertEqual(mask_info("/24")["subnet_mask"], "255.255.255.0")
+        self.assertEqual(mask_info("255.255.255.0")["prefix"], "/24")
+
+    def test_convert_units(self):
+        from network_search import convert_units
+
+        self.assertEqual(convert_units(100, "Mbps")["megabits_per_second_if_speed"], 100)
+        self.assertEqual(convert_units(1, "GB")["megabytes_mb"], 1000)
