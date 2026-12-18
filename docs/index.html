@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="أداة عربية لبحث DNS ومعلومات IP وفحص مواقع الويب من المتصفح.">
+  <title>أداة بحث الشبكات</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-icon" aria-hidden="true">⌁</div>
+      <div>
+        <h1>أداة بحث الشبكات</h1>
+        <p>ابحث عن DNS ومعلومات IP، وافحص وصول مواقع الويب مباشرة من المتصفح.</p>
+      </div>
+    </header>
+
+    <section class="notice">
+      هذه نسخة المتصفح العامة. اكتشاف أجهزة الشبكة المحلية وفحص المنافذ الداخلية يحتاجان النسخة المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى شبكتك الخاصة.
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>معلومات اتصالي</h2>
+        <p>عرض عنوان IP العام ومعلومات الاتصال والمتصفح.</p>
+        <button type="button" data-action="info">عرض المعلومات</button>
+      </article>
+
+      <article class="card">
+        <h2>بحث DNS / IP</h2>
+        <label>
+          اسم النطاق أو عنوان IP
+          <input id="lookup-target" type="text" placeholder="example.com أو 8.8.8.8" autocomplete="off">
+        </label>
+        <button type="button" data-action="lookup">بحث</button>
+      </article>
+
+      <article class="card">
+        <h2>فحص موقع ويب</h2>
+        <label>
+          رابط الموقع أو اسم النطاق
+          <input id="website-target" type="text" placeholder="example.com أو https://example.com" autocomplete="off">
+        </label>
+        <button type="button" data-action="website">فحص الوصول</button>
+      </article>
+
+      <article class="card">
+        <h2>الشبكة المحلية والمنافذ</h2>
+        <p>لاكتشاف الأجهزة داخل شبكتك وفحص منافذها، شغّل النسخة المحلية من المستودع:</p>
+        <pre class="command" dir="ltr">python3 gui.py</pre>
+        <button type="button" data-action="local">عرض التعليمات</button>
+      </article>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div class="results-header">
+        <h2>النتائج</h2>
+        <button id="clear-results" class="secondary" type="button">مسح</button>
+      </div>
+      <div id="status" class="status">اختر عملية للبدء.</div>
+      <pre id="output" dir="ltr"></pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
