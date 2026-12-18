@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="أداة عربية لبحث DNS وWHOIS ومعلومات IP وفحص مواقع الويب وحاسبات الشبكات من المتصفح.">
   <title>أداة بحث الشبكات</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <main class="shell">
@@ -32,7 +32,7 @@
         <h2>WHOIS</h2>
         <label>
           اسم النطاق أو عنوان IP
-          <input id="whois-target" type="text" placeholder="example.com أو 8.8.8.8" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="whois-target" type="text" placeholder="example.com أو 8.8.8.8">
         </label>
         <button type="button" data-action="whois">بحث WHOIS</button>
       </article>
@@ -41,7 +41,7 @@
         <h2>بحث DNS / IP</h2>
         <label>
           اسم النطاق أو عنوان IP
-          <input id="lookup-target" type="text" placeholder="example.com أو 8.8.8.8" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="lookup-target" type="text" placeholder="example.com أو 8.8.8.8">
         </label>
         <button type="button" data-action="lookup">بحث</button>
       </article>
@@ -50,7 +50,7 @@
         <h2>البحث العكسي Reverse Lookup</h2>
         <label>
           عنوان IP
-          <input id="reverse-target" type="text" placeholder="8.8.8.8" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="reverse-target" type="text" placeholder="8.8.8.8">
         </label>
         <button type="button" data-action="reverse">بحث عكسي</button>
       </article>
@@ -59,7 +59,7 @@
         <h2>الدولة من IP</h2>
         <label>
           عنوان IP
-          <input id="country-target" type="text" placeholder="8.8.8.8" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="country-target" type="text" placeholder="8.8.8.8">
         </label>
         <button type="button" data-action="country">معرفة الدولة</button>
       </article>
@@ -69,7 +69,7 @@
         <p>قياس زمن الوصول إلى موقع ويب أربع مرات من متصفحك.</p>
         <label>
           رابط الموقع أو اسم النطاق
-          <input id="ping-target" type="text" placeholder="example.com" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="ping-target" type="text" placeholder="example.com">
         </label>
         <button type="button" data-action="ping">بدء Ping</button>
       </article>
@@ -78,7 +78,7 @@
         <h2>فحص موقع ويب</h2>
         <label>
           رابط الموقع أو اسم النطاق
-          <input id="website-target" type="text" placeholder="example.com أو https://example.com" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="website-target" type="text" placeholder="example.com أو https://example.com">
         </label>
         <button type="button" data-action="website">فحص الوصول</button>
       </article>
@@ -93,7 +93,7 @@
         <h2>حاسبة الشبكة</h2>
         <label>
           الشبكة بصيغة CIDR
-          <input id="network-cidr" type="text" placeholder="192.168.1.0/24" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="network-cidr" type="text" placeholder="192.168.1.0/24">
         </label>
         <button type="button" data-action="network">حساب الشبكة</button>
       </article>
@@ -102,7 +102,7 @@
         <h2>حاسبة قناع الشبكة</h2>
         <label>
           البادئة أو القناع
-          <input id="mask-value" type="text" placeholder="/24 أو 255.255.255.0" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="mask-value" type="text" placeholder="/24 أو 255.255.255.0">
         </label>
         <button type="button" data-action="mask">حساب القناع</button>
       </article>
@@ -111,7 +111,7 @@
         <h2>محول الوحدات</h2>
         <label>
           القيمة والوحدة
-          <input id="unit-value" type="text" placeholder="100 Mbps أو 2 GB" autocomplete="off">
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="unit-value" type="text" placeholder="100 Mbps أو 2 GB">
         </label>
         <button type="button" data-action="units">تحويل</button>
       </article>
@@ -124,15 +124,15 @@
       </article>
     </section>
 
-    <section class="results" aria-live="polite">
+    <section class="results" id="results" aria-live="polite">
       <div class="results-header">
         <h2>النتائج</h2>
-        <button id="clear-results" class="secondary" type="button">مسح</button>
+        <div class="results-actions"><button id="copy-results" class="secondary" type="button">نسخ النتيجة</button><button id="clear-results" class="secondary" type="button">مسح</button></div>
       </div>
       <div id="status" class="status">اختر عملية للبدء.</div>
-      <pre id="output" dir="ltr"></pre>
+      <div id="output" class="output"></div>
     </section>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

@@ -2,6 +2,87 @@ const statusElement = document.querySelector("#status");
 const outputElement = document.querySelector("#output");
 const buttons = [...document.querySelectorAll("button[data-action]")];
 
+
+const labels = {
+  input: "المدخل", type: "النوع", ip: "عنوان IP", public_ip: "IP العام",
+  hostname: "اسم الجهاز", reverse_dns: "البحث العكسي", reverse_dns_name: "اسم البحث العكسي",
+  ptr_records: "سجلات PTR", dns: "سجلات DNS", ip_info: "معلومات IP", rdap: "بيانات WHOIS",
+  object_class: "نوع الكائن", handle: "المعرّف", name: "الاسم", status: "الحالة",
+  start_address: "بداية النطاق", end_address: "نهاية النطاق", country: "الدولة",
+  country_code: "رمز الدولة", region: "المنطقة", city: "المدينة", isp: "مزود الإنترنت",
+  organization: "المنظمة", asn: "رقم ASN", events: "التواريخ", entities: "الجهات",
+  nameservers: "خوادم الأسماء", links: "الروابط", roles: "الأدوار", registration: "تاريخ التسجيل",
+  expiration: "تاريخ الانتهاء", "last changed": "آخر تغيير", "last update of RDAP database": "آخر تحديث لقاعدة RDAP",
+  url: "الرابط", reachable_from_browser: "يمكن الوصول من المتصفح", reachable: "متصل",
+  response_time_ms: "زمن الاستجابة (مللي ثانية)", average_response_time_ms: "متوسط زمن الاستجابة (مللي ثانية)",
+  attempts: "المحاولات", attempt: "المحاولة", successful: "الناجحة", failed: "الفاشلة",
+  target: "الهدف", note: "ملاحظة", error: "الخطأ", online: "متصل بالإنترنت",
+  connection_type: "نوع الاتصال", downlink_mbps: "سرعة الاتصال التقريبية (Mbps)",
+  language: "اللغة", platform: "المنصة", downloaded_bytes: "البيانات المنزلة (بايت)",
+  duration_seconds: "المدة (ثانية)", download_mbps: "سرعة التحميل (Mbps)",
+  download_megabytes_per_second: "سرعة التحميل (MB/s)", server: "الخادم",
+  cidr: "الشبكة", network_address: "عنوان الشبكة", broadcast_address: "عنوان البث",
+  subnet_mask: "قناع الشبكة", wildcard_mask: "القناع العكسي", first_usable: "أول عنوان قابل للاستخدام",
+  last_usable: "آخر عنوان قابل للاستخدام", total_addresses: "إجمالي العناوين",
+  usable_hosts: "الأجهزة القابلة للاستخدام", prefix: "البادئة", bits: "بت", bytes: "بايت",
+  kilobytes_kb: "كيلوبايت KB", megabytes_mb: "ميغابايت MB", gigabytes_gb: "غيغابايت GB",
+  terabytes_tb: "تيرابايت TB", megabits_per_second_if_speed: "ميغابت/ثانية إذا كانت سرعة",
+  local_version: "تشغيل النسخة المحلية", local_url: "رابط النسخة المحلية", features: "المزايا",
+  host: "الجهاز", port: "المنفذ", open: "مفتوح", service: "الخدمة", proxy: "البروكسي",
+  working: "يعمل", final_url: "الرابط النهائي", completed: "اكتمل", output: "الناتج",
+  is_private: "خاص", is_loopback: "محلي Loopback", is_multicast: "بث متعدد", is_reserved: "محجوز",
+  success: "ناجح", data: "البيانات", ttl: "TTL", ipv4: "IPv4", ipv6: "IPv6",
+  local_ip: "IP المحلي", addresses: "العناوين", reverse_pointer: "مؤشر البحث العكسي"
+};
+
+let lastResultText = "";
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+}
+
+function formatValue(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "boolean") return value ? "نعم" : "لا";
+  if (typeof value === "number") return value.toLocaleString("ar-SA", { maximumFractionDigits: 6 });
+  return String(value);
+}
+
+function renderValue(value) {
+  if (Array.isArray(value)) {
+    if (!value.length) return '<span class="empty-value">لا توجد بيانات</span>';
+    if (value.every((item) => item === null || typeof item !== "object")) {
+      return `<ul class="result-list">${value.map((item) => `<li dir="auto">${escapeHtml(formatValue(item))}</li>`).join("")}</ul>`;
+    }
+    return value.map((item, index) => `
+      <div class="result-group"><div class="result-group-title">${index + 1}</div>${renderValue(item)}</div>`).join("");
+  }
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value).filter(([, item]) =>
+      !(Array.isArray(item) && item.length === 0));
+    if (!entries.length) return '<span class="empty-value">لا توجد بيانات</span>';
+    return `<div class="result-rows">${entries.map(([key, item]) => `
+      <div class="result-row">
+        <div class="result-key">${escapeHtml(labels[key] || key)}</div>
+        <div class="result-value" dir="auto">${renderValue(item)}</div>
+      </div>`).join("")}</div>`;
+  }
+  return `<span dir="auto">${escapeHtml(formatValue(value))}</span>`;
+}
+
+function showResult(result) {
+  lastResultText = JSON.stringify(result, null, 2);
+  outputElement.innerHTML = renderValue(result);
+  document.querySelector("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function clearResult() {
+  lastResultText = "";
+  outputElement.innerHTML = "";
+}
+
 function setLoading(isLoading) {
   buttons.forEach((button) => { button.disabled = isLoading; });
 }
@@ -55,13 +136,13 @@ function buildUrl(action) {
 
 async function run(action) {
   setLoading(true);
-  outputElement.textContent = "";
+  clearResult();
   showStatus(["discover", "traceroute"].includes(action) ? "جارٍ التنفيذ، قد يستغرق ذلك بعض الوقت…" : "جارٍ التنفيذ…");
   try {
     const response = await fetch(buildUrl(action));
     const payload = await response.json();
     if (!response.ok || !payload.ok) throw new Error(payload.error || "حدث خطأ غير متوقع.");
-    outputElement.textContent = JSON.stringify(payload.result, null, 2);
+    showResult(payload.result);
     showStatus("اكتملت العملية بنجاح.", "success");
   } catch (error) {
     showStatus(error.message || "حدث خطأ غير متوقع.", "error");
@@ -72,7 +153,7 @@ async function run(action) {
 
 buttons.forEach((button) => button.addEventListener("click", () => run(button.dataset.action)));
 document.querySelector("#clear-results").addEventListener("click", () => {
-  outputElement.textContent = "";
+  clearResult();
   showStatus("اختر عملية للبدء.");
 });
 document.querySelectorAll("input").forEach((input) => {
@@ -80,5 +161,48 @@ document.querySelectorAll("input").forEach((input) => {
     if (event.key !== "Enter") return;
     const button = input.closest(".card")?.querySelector("button[data-action]");
     if (button) run(button.dataset.action);
+  });
+});
+
+
+document.querySelector("#copy-results")?.addEventListener("click", async () => {
+  if (!lastResultText) {
+    showStatus("لا توجد نتيجة لنسخها بعد.", "error");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(lastResultText);
+    showStatus("تم نسخ النتيجة.", "success");
+  } catch {
+    showStatus("تعذر النسخ من المتصفح.", "error");
+  }
+});
+
+// Prevent accidental pasting of whole-page text into search fields.
+document.querySelectorAll("input").forEach((input) => {
+  input.maxLength = 253;
+  const clearButton = document.createElement("button");
+  clearButton.type = "button";
+  clearButton.className = "secondary clear-input";
+  clearButton.textContent = "مسح الخانة";
+  input.insertAdjacentElement("afterend", clearButton);
+  clearButton.addEventListener("click", () => {
+    input.value = "";
+    input.focus();
+    showStatus("تم مسح الخانة.");
+  });
+
+  input.addEventListener("paste", (event) => {
+    const text = event.clipboardData?.getData("text") || "";
+    if (text.length > 253 || /[\r\n]/.test(text)) {
+      event.preventDefault();
+      input.value = "";
+      showStatus("تم منع لصق نص طويل داخل خانة البحث. اكتب النطاق أو IP فقط.", "error");
+    }
+  });
+
+  input.addEventListener("input", () => {
+    const cleaned = input.value.replace(/[\r\n\t]+/g, " ").slice(0, 253);
+    if (cleaned !== input.value) input.value = cleaned;
   });
 });
