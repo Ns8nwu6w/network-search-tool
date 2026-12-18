@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>أداة بحث الشبكات</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-icon" aria-hidden="true">⌁</div>
+      <div>
+        <h1>أداة بحث الشبكات</h1>
+        <p>اكتشف الأجهزة، وابحث عن IP وDNS، وافحص المنافذ من واجهة واحدة.</p>
+      </div>
+    </header>
+
+    <section class="notice">
+      استخدم الأداة فقط على الشبكات والأجهزة التي تملكها أو لديك إذن صريح باختبارها.
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>معلومات جهازي</h2>
+        <p>عرض اسم الجهاز وعنوان IP المحلي.</p>
+        <button type="button" data-action="info">عرض المعلومات</button>
+      </article>
+
+      <article class="card">
+        <h2>بحث IP / DNS</h2>
+        <label>
+          اسم النطاق أو عنوان IP
+          <input id="lookup-target" type="text" placeholder="example.com أو 192.168.1.1" autocomplete="off">
+        </label>
+        <button type="button" data-action="lookup">بحث</button>
+      </article>
+
+      <article class="card">
+        <h2>اكتشاف أجهزة الشبكة</h2>
+        <label>
+          نطاق الشبكة CIDR
+          <input id="discover-network" type="text" placeholder="192.168.1.0/24" autocomplete="off">
+        </label>
+        <button type="button" data-action="discover">بدء الاكتشاف</button>
+      </article>
+
+      <article class="card">
+        <h2>فحص المنافذ</h2>
+        <label>
+          الجهاز أو عنوان IP
+          <input id="ports-host" type="text" placeholder="192.168.1.1" autocomplete="off">
+        </label>
+        <label>
+          المنافذ <span class="hint">(اختياري)</span>
+          <input id="ports-list" type="text" placeholder="22,80,443 أو 8000-8010" autocomplete="off">
+        </label>
+        <button type="button" data-action="ports">فحص المنافذ</button>
+      </article>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div class="results-header">
+        <h2>النتائج</h2>
+        <button id="clear-results" class="secondary" type="button">مسح</button>
+      </div>
+      <div id="status" class="status">اختر عملية للبدء.</div>
+      <pre id="output" dir="ltr"></pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
