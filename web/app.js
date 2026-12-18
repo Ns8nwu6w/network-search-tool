@@ -178,15 +178,49 @@ document.querySelector("#copy-results")?.addEventListener("click", async () => {
   }
 });
 
-// Prevent accidental pasting of whole-page text into search fields.
+// Keep only the intended value in each field. This removes whole-page text
+// that some mobile browsers/clipboards append when pasting a URL.
+function cleanFieldValue(input) {
+  const raw = input.value || "";
+  let cleaned = raw.replace(/[\r\n\t]+/g, " ").trim();
+
+  if (input.id === "unit-value") {
+    const match = cleaned.match(/[\d.]+\s*(?:bit|bits|byte|bytes|kb|mb|gb|tb|kib|mib|gib|tib|kbps|mbps|gbps|b)\b/i);
+    if (match) cleaned = match[0];
+  } else if (input.id === "mask-value") {
+    const match = cleaned.match(/\/?\d{1,2}\b|\d{1,3}(?:\.\d{1,3}){3}/);
+    if (match) cleaned = match[0];
+  } else if (input.id === "network-cidr" || input.id === "discover-network") {
+    const match = cleaned.match(/\d{1,3}(?:\.\d{1,3}){3}\/\d{1,2}/);
+    if (match) cleaned = match[0];
+  } else if (input.id === "ports-list") {
+    cleaned = cleaned.replace(/[^0-9,\- ]/g, "").trim();
+  } else {
+    const match = cleaned.match(/https?:\/\/[^\s\u0600-\u06FF]+|[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?:\/[^\s\u0600-\u06FF]*)?|\d{1,3}(?:\.\d{1,3}){3}/i);
+    if (match) {
+      cleaned = match[0].replace(/[،؛,.]+$/, "");
+    } else {
+      // While typing a partial domain, drop Arabic/page text immediately.
+      cleaned = cleaned.replace(/[\u0600-\u06FF]+/g, "").replace(/\s+/g, "");
+    }
+  }
+
+  cleaned = cleaned.slice(0, 253);
+  if (cleaned !== raw) input.value = cleaned;
+  return cleaned;
+}
+
 document.querySelectorAll("input").forEach((input) => {
   input.maxLength = 253;
   const clearButton = document.createElement("button");
   clearButton.type = "button";
   clearButton.className = "secondary clear-input";
   clearButton.textContent = "مسح الخانة";
-  input.insertAdjacentElement("afterend", clearButton);
-  clearButton.addEventListener("click", () => {
+  const label = input.closest("label");
+  (label || input).insertAdjacentElement("afterend", clearButton);
+  clearButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     input.value = "";
     input.focus();
     showStatus("تم مسح الخانة.");
@@ -194,15 +228,14 @@ document.querySelectorAll("input").forEach((input) => {
 
   input.addEventListener("paste", (event) => {
     const text = event.clipboardData?.getData("text") || "";
-    if (text.length > 253 || /[\r\n]/.test(text)) {
+    if (text.length > 80 || /[\r\n\u0600-\u06FF]/.test(text)) {
       event.preventDefault();
-      input.value = "";
-      showStatus("تم منع لصق نص طويل داخل خانة البحث. اكتب النطاق أو IP فقط.", "error");
+      input.value = text;
+      cleanFieldValue(input);
+      showStatus("تم تنظيف النص الملصوق والإبقاء على الرابط أو IP فقط.");
     }
   });
 
-  input.addEventListener("input", () => {
-    const cleaned = input.value.replace(/[\r\n\t]+/g, " ").slice(0, 253);
-    if (cleaned !== input.value) input.value = cleaned;
-  });
+  input.addEventListener("input", () => cleanFieldValue(input));
+  input.addEventListener("change", () => cleanFieldValue(input));
 });
