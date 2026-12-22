@@ -30,3 +30,22 @@ class GuiCalculatorTests(unittest.TestCase):
         status, payload = handle_api("/api/subnet", {"target": ["192.168.1.0/24"]})
         self.assertEqual(status, 200)
         self.assertEqual(payload["result"]["usable_hosts"], 254)
+
+
+class GuiDefensiveToolkitTests(unittest.TestCase):
+    def test_split_and_merge_api(self):
+        status, payload = handle_api("/api/split", {"target": ["192.168.1.0/24"], "count": ["4"]})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["result"]["subnet_count"], 4)
+        status, payload = handle_api(
+            "/api/merge", {"target": ["192.168.1.0/25 192.168.1.128/25"]}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["result"]["merged_networks"], ["192.168.1.0/24"])
+
+    def test_mac_api(self):
+        status, payload = handle_api("/api/mac", {"target": ["B8:27:EB:00:00:01"]})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["result"]["vendor"], "Raspberry Pi Foundation")
+        status, payload = handle_api("/api/mac", {"target": ["bad"]})
+        self.assertEqual(status, 400)

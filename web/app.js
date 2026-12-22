@@ -32,7 +32,25 @@ const labels = {
   working: "يعمل", final_url: "الرابط النهائي", completed: "اكتمل", output: "الناتج",
   is_private: "خاص", is_loopback: "محلي Loopback", is_multicast: "بث متعدد", is_reserved: "محجوز",
   success: "ناجح", data: "البيانات", ttl: "TTL", ipv4: "IPv4", ipv6: "IPv6",
-  local_ip: "IP المحلي", addresses: "العناوين", reverse_pointer: "مؤشر البحث العكسي"
+  local_ip: "IP المحلي", addresses: "العناوين", reverse_pointer: "مؤشر البحث العكسي",
+  banner: "بصمة الخدمة Banner", risk_level: "مستوى الخطر", risk_reason: "سبب الخطر",
+  recommendation: "التوصية", packet_loss_percent: "فقد الحزم %", min_response_time_ms: "أقل زمن استجابة (ms)",
+  max_response_time_ms: "أعلى زمن استجابة (ms)", jitter_ms: "الاهتزاز Jitter (ms)", quality: "جودة الاتصال",
+  original_cidr: "الشبكة الأصلية", new_prefix: "البادئة الجديدة", subnet_count: "عدد الشبكات الفرعية",
+  subnets: "الشبكات الفرعية", input_networks: "الشبكات المدخلة", merged_count: "العدد بعد الدمج",
+  merged_networks: "الشبكات المدمجة", mac: "عنوان MAC", oui: "بادئة OUI", vendor: "المصنّع",
+  is_multicast: "بث متعدد", is_locally_administered: "مُدار محليًا", broadcast: "عنوان البث",
+  packet_bytes: "حجم الحزمة (بايت)", sent: "تم الإرسال", tls_ok: "TLS يعمل", protocol: "البروتوكول",
+  cipher: "التشفير", cipher_bits: "بتات التشفير", subject: "الموضوع", issuer: "المُصدِر",
+  san_dns_names: "أسماء الشهادة SAN", valid_from: "صالحة من", valid_until: "صالحة حتى",
+  days_remaining: "الأيام المتبقية", findings: "الملاحظات والتوصيات", security_score: "درجة الأمان",
+  grade: "التقدير", present_headers: "الترويسات الموجودة", missing_headers: "الترويسات المفقودة",
+  final_url: "الرابط النهائي", uses_https: "يستخدم HTTPS", cookies_checked: "الكوكيز المفحوصة",
+  domain: "النطاق", spf: "SPF", dmarc: "DMARC", caa: "CAA", dnssec_present: "DNSSEC موجود",
+  mx: "سجلات MX", records: "السجلات", generated_at: "وقت إنشاء التقرير", tool_version: "إصدار الأداة",
+  open_port_count: "عدد المنافذ المفتوحة", exposure_score: "درجة التعرّض (الأعلى أفضل)", sections: "أقسام التقرير",
+  lookup: "البحث", ping: "Ping", ports: "المنافذ", tls: "TLS", http_headers: "ترويسات HTTP",
+  dns_security: "أمان DNS"
 };
 
 let lastResultText = "";
@@ -112,6 +130,13 @@ function buildUrl(action) {
     subnet: "#network-cidr",
     mask: "#mask-value",
     convert: "#unit-value",
+    tls: "#tls-target",
+    headers: "#headers-target",
+    "dns-security": "#dnssec-target",
+    mac: "#mac-target",
+    wol: "#wol-target",
+    report: "#report-target",
+    merge: "#merge-value",
   };
 
   if (targetActions[action]) {
@@ -126,6 +151,12 @@ function buildUrl(action) {
     params.set("host", required("#ports-host", "أدخل الجهاز أو عنوان IP أولًا."));
     const ports = value("#ports-list");
     if (ports) params.set("ports", ports);
+    params.set("banner", "1");
+  } else if (action === "split") {
+    params.set("target", required("#split-cidr", "أدخل الشبكة بصيغة CIDR أولًا."));
+    const splitValue = value("#split-value") || "4";
+    if (splitValue.startsWith("/")) params.set("prefix", splitValue.slice(1));
+    else params.set("count", splitValue);
   } else if (action === "proxy") {
     params.set("proxy", required("#proxy-url", "أدخل رابط البروكسي أولًا."));
   }
@@ -190,7 +221,16 @@ function cleanFieldValue(input) {
   } else if (input.id === "mask-value") {
     const match = cleaned.match(/\/?\d{1,2}\b|\d{1,3}(?:\.\d{1,3}){3}/);
     if (match) cleaned = match[0];
-  } else if (input.id === "network-cidr" || input.id === "discover-network") {
+  } else if (input.id === "mac-target" || input.id === "wol-target") {
+    const match = cleaned.match(/(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}/);
+    if (match) cleaned = match[0];
+    else cleaned = cleaned.replace(/[^0-9A-Fa-f:-]/g, "");
+  } else if (input.id === "merge-value") {
+    cleaned = cleaned.replace(/[^0-9./, ]/g, " ").replace(/\s+/g, " ").trim();
+  } else if (input.id === "split-value") {
+    const match = cleaned.match(/\/?\d{1,3}/);
+    if (match) cleaned = match[0];
+  } else if (input.id === "network-cidr" || input.id === "discover-network" || input.id === "split-cidr") {
     const match = cleaned.match(/\d{1,3}(?:\.\d{1,3}){3}\/\d{1,2}/);
     if (match) cleaned = match[0];
   } else if (input.id === "ports-list") {
@@ -239,3 +279,34 @@ document.querySelectorAll("input").forEach((input) => {
   input.addEventListener("input", () => cleanFieldValue(input));
   input.addEventListener("change", () => cleanFieldValue(input));
 });
+
+function downloadResult(format) {
+  if (!lastResultText) {
+    showStatus("لا توجد نتيجة لتصديرها بعد.", "error");
+    return;
+  }
+  let content = lastResultText;
+  if (format === "csv") {
+    const rows = [["key", "value"]];
+    const walk = (item, prefix) => {
+      if (item && typeof item === "object" && !Array.isArray(item)) {
+        Object.entries(item).forEach(([key, val]) => walk(val, prefix ? `${prefix}.${key}` : key));
+      } else if (Array.isArray(item) && item.length && item.every((x) => x && typeof x === "object")) {
+        item.forEach((val, index) => walk(val, `${prefix}[${index}]`));
+      } else {
+        rows.push([prefix, Array.isArray(item) ? item.join("; ") : String(item ?? "")]);
+      }
+    };
+    walk(JSON.parse(lastResultText), "");
+    content = "\ufeff" + rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+  }
+  const blob = new Blob([content], { type: format === "csv" ? "text/csv;charset=utf-8" : "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `network-report.${format}`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showStatus(`تم تصدير النتيجة بصيغة ${format.toUpperCase()}.`, "success");
+}
+document.querySelector("#export-json")?.addEventListener("click", () => downloadResult("json"));
+document.querySelector("#export-csv")?.addEventListener("click", () => downloadResult("csv"));

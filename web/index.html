@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>أداة بحث الشبكات</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <main class="shell">
@@ -12,7 +12,7 @@
       <div class="hero-icon" aria-hidden="true">⌁</div>
       <div>
         <h1>أداة بحث الشبكات</h1>
-        <p>WHOIS وPing وTraceroute وDNS وفحص المنافذ والبروكسي وحاسبات الشبكات.</p>
+        <p>استطلاع دفاعي شامل: منافذ وبانر ومخاطر، TLS، ترويسات أمان، DNS أمني، تقسيم شبكات، Wake-on-LAN وتقرير شامل.</p>
       </div>
     </header>
     <section class="notice">استخدم الأداة فقط على الشبكات والأجهزة التي تملكها أو لديك إذن صريح باختبارها.</section>
@@ -29,14 +29,22 @@
       <article class="card"><h2>فحص البروكسي</h2><label>رابط البروكسي<input autocomplete="off" autocapitalize="none" spellcheck="false" id="proxy-url" placeholder="http://127.0.0.1:8080"></label><button data-action="proxy">فحص البروكسي</button></article>
       <article class="card"><h2>حاسبة الشبكة</h2><label>الشبكة CIDR<input autocomplete="off" autocapitalize="none" spellcheck="false" id="network-cidr" placeholder="192.168.1.0/24"></label><button data-action="subnet">حساب الشبكة</button></article>
       <article class="card"><h2>حاسبة قناع الشبكة</h2><label>البادئة أو القناع<input autocomplete="off" autocapitalize="none" spellcheck="false" id="mask-value" placeholder="/24 أو 255.255.255.0"></label><button data-action="mask">حساب القناع</button></article>
+      <article class="card"><h2>تقرير استطلاع شامل</h2><p>يجمع البحث والـPing والمنافذ والبانر والمخاطر وTLS والترويسات وDNS الأمني في تقرير واحد مع درجة تعرّض وتوصيات.</p><label>النطاق أو الجهاز أو IP<input autocomplete="off" autocapitalize="none" spellcheck="false" id="report-target" placeholder="example.com أو 192.168.1.1"></label><button data-action="report">إنشاء التقرير</button></article>
+      <article class="card"><h2>فحص شهادة TLS</h2><p>المُصدِر والأسماء وتاريخ الانتهاء والأيام المتبقية والبروتوكول والتشفير.</p><label>النطاق أو الجهاز<input autocomplete="off" autocapitalize="none" spellcheck="false" id="tls-target" placeholder="example.com"></label><button data-action="tls">فحص TLS</button></article>
+      <article class="card"><h2>ترويسات أمان HTTP</h2><p>درجة وتقدير لـHSTS وCSP وX-Frame-Options وغيرها مع فحص أعلام الكوكيز.</p><label>رابط الموقع أو النطاق<input autocomplete="off" autocapitalize="none" spellcheck="false" id="headers-target" placeholder="https://example.com"></label><button data-action="headers">فحص الترويسات</button></article>
+      <article class="card"><h2>أمان DNS</h2><p>SPF وDMARC وCAA وDNSSEC وMX مع درجة وتوصيات إصلاح.</p><label>اسم النطاق<input autocomplete="off" autocapitalize="none" spellcheck="false" id="dnssec-target" placeholder="example.com"></label><button data-action="dns-security">فحص أمان DNS</button></article>
+      <article class="card"><h2>تقسيم الشبكة</h2><p>قسّم شبكة CIDR إلى شبكات فرعية متساوية بعدد أو بادئة جديدة.</p><label>الشبكة CIDR<input autocomplete="off" autocapitalize="none" spellcheck="false" id="split-cidr" placeholder="192.168.1.0/24"></label><label>عدد الشبكات أو البادئة <span class="hint">(مثال: 4 أو /26)</span><input autocomplete="off" autocapitalize="none" spellcheck="false" id="split-value" placeholder="4"></label><button data-action="split">تقسيم</button></article>
+      <article class="card"><h2>دمج الشبكات</h2><p>ادمج شبكات CIDR متجاورة في أصغر قائمة مكافئة.</p><label>الشبكات مفصولة بمسافات<input autocomplete="off" autocapitalize="none" spellcheck="false" id="merge-value" placeholder="192.168.1.0/25 192.168.1.128/25"></label><button data-action="merge">دمج</button></article>
+      <article class="card"><h2>مصنّع MAC</h2><p>معرفة الشركة المصنّعة من بداية عنوان MAC دون اتصال.</p><label>عنوان MAC<input autocomplete="off" autocapitalize="none" spellcheck="false" id="mac-target" placeholder="B8:27:EB:00:00:01"></label><button data-action="mac">معرفة المصنّع</button></article>
+      <article class="card"><h2>Wake-on-LAN</h2><p>إيقاظ جهازك على الشبكة المحلية بحزمة سحرية (يحتاج تفعيل الميزة في الجهاز).</p><label>عنوان MAC<input autocomplete="off" autocapitalize="none" spellcheck="false" id="wol-target" placeholder="AA:BB:CC:DD:EE:FF"></label><button data-action="wol">إرسال الإيقاظ</button></article>
       <article class="card"><h2>محول الوحدات</h2><label>القيمة والوحدة<input autocomplete="off" autocapitalize="none" spellcheck="false" id="unit-value" placeholder="100 Mbps أو 2 GB"></label><button data-action="convert">تحويل</button></article>
     </section>
     <section class="results" id="results" aria-live="polite">
-      <div class="results-header"><h2>النتائج</h2><div class="results-actions"><button id="copy-results" class="secondary" type="button">نسخ النتيجة</button><button id="clear-results" class="secondary" type="button">مسح</button></div></div>
+      <div class="results-header"><h2>النتائج</h2><div class="results-actions"><button id="copy-results" class="secondary" type="button">نسخ النتيجة</button><button id="export-json" class="secondary" type="button">تصدير JSON</button><button id="export-csv" class="secondary" type="button">تصدير CSV</button><button id="clear-results" class="secondary" type="button">مسح</button></div></div>
       <div id="status" class="status">اختر عملية للبدء.</div>
       <div id="output" class="output"></div>
     </section>
   </main>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

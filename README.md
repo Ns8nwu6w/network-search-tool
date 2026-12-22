@@ -1,4 +1,6 @@
-# Network Search Tool
+# Network Search Tool — v2.0.0
+
+ترقية دفاعية كبيرة: تقرير استطلاع شامل، بصمة بانر وتصنيف مخاطر المنافذ، فحص TLS وترويسات أمان HTTP وأمان DNS، تقسيم ودمج الشبكات، Wake-on-LAN، مصنّع MAC، جودة Ping، وتصدير JSON/CSV.
 
 أداة بسيطة لبحث واستكشاف الشبكات التي تملكها أو لديك تصريح باختبارها.
 تعمل بلغة Python وبدون أي مكتبات خارجية.
@@ -8,14 +10,21 @@ authorized to test.
 
 ## Features / المميزات
 
+- **تقرير استطلاع شامل** لهدف واحد: بحث + جودة Ping + منافذ وبانر ومخاطر + TLS + ترويسات أمان + أمان DNS، مع درجة تعرّض وتوصيات إصلاح وتصدير JSON/CSV
 - اكتشاف الأجهزة التي تستجيب داخل شبكة محلية
 - WHOIS/RDAP وبحث DNS والبحث العكسي ومعرفة الدولة من IP
-- Ping وTraceroute وفحص منافذ TCP والبروكسي
+- **أمان DNS**: SPF وDMARC وCAA وDNSSEC وMX مع درجة وتوصيات
+- **فحص شهادة TLS**: المُصدِر والأسماء SAN والانتهاء والأيام المتبقية والبروتوكول والتشفير
+- **ترويسات أمان HTTP**: HSTS وCSP وX-Frame-Options وغيرها مع درجة/تقدير وفحص أعلام الكوكيز
+- Ping مع فقد الحزم والاهتزاز Jitter وجودة الاتصال، وTraceroute
+- فحص منافذ TCP مع **بصمة بانر الخدمة وتصنيف مخاطر** (حرج/عالٍ/متوسط/منخفض) وتوصية إغلاق لكل منفذ مكشوف، وفحص البروكسي
+- **تقسيم CIDR** إلى شبكات فرعية و**دمج الشبكات** المتجاورة
+- **Wake-on-LAN** لإيقاظ أجهزتك و**معرفة مصنّع MAC** دون اتصال
 - قياس سرعة التحميل في نسخة المتصفح
 - حاسبة الشبكة وقناع الشبكة ومحول الوحدات
 - عرض اسم الجهاز وعنوان IP المحلي
-- إخراج النتائج بصيغة JSON
-- واجهة ويب عربية سهلة الاستخدام
+- إخراج النتائج بصيغة JSON وتصدير التقارير JSON/CSV
+- واجهة ويب عربية سهلة الاستخدام (محلية + نسخة متصفح عامة)
 
 ## Requirements / المتطلبات
 
@@ -27,10 +36,13 @@ authorized to test.
 
 https://ns8nwu6w.github.io/network-search-tool/
 
-تعمل هذه النسخة مباشرة من المتصفح لبحث WHOIS وDNS والبحث العكسي ومعلومات
-IP والدولة وPing لمواقع الويب وقياس سرعة التحميل وحاسبات الشبكات.
-اكتشاف الشبكة المحلية وTraceroute وفحص المنافذ الداخلية والبروكسي تحتاج
-النسخة المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى الشبكات الخاصة.
+تعمل هذه النسخة مباشرة من المتصفح لبحث WHOIS وDNS وأمان DNS والبحث العكسي
+ومعلومات IP والدولة وPing لمواقع الويب وقياس سرعة التحميل وتقسيم ودمج
+الشبكات ومصنّع MAC وحاسبات الشبكات وتصدير النتائج JSON/CSV.
+التقرير الشامل وTLS وترويسات الأمان وبانر المنافذ وWake-on-LAN واكتشاف
+الشبكة المحلية وTraceroute وفحص المنافذ الداخلية والبروكسي تحتاج النسخة
+المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى الشبكات الخاصة
+وقراءة الشهادات والترويسات.
 
 ## Graphical interface / الواجهة الرسومية
 
@@ -101,13 +113,49 @@ python3 network_search.py convert 100 Mbps
 python3 network_search.py proxy-check http://127.0.0.1:8080
 ```
 
+Defensive reconnaissance toolkit (v2.0.0):
+
+```bash
+# Combined report with exposure score, findings, and JSON/CSV export
+python3 network_search.py report example.com
+python3 network_search.py report 192.168.1.1 --output report.json
+python3 network_search.py report example.com --output report.csv --format csv
+
+# Port scan with service banners and risk classification + export
+python3 network_search.py ports 192.168.1.1 --banner
+python3 network_search.py ports 192.168.1.1 --banner --output ports.csv --format csv
+python3 network_search.py discover 192.168.1.0/24 --output hosts.json
+
+# TLS certificate, HTTP security headers, DNS security records
+python3 network_search.py tls example.com
+python3 network_search.py headers https://example.com
+python3 network_search.py dns-security example.com
+
+# Subnet splitting / merging, MAC vendor, Wake-on-LAN
+python3 network_search.py split 192.168.1.0/24 --count 4
+python3 network_search.py split 192.168.1.0/24 --prefix 26
+python3 network_search.py merge 192.168.1.0/25 192.168.1.128/25
+python3 network_search.py mac B8:27:EB:00:00:01
+python3 network_search.py wol AA:BB:CC:DD:EE:FF
+python3 network_search.py --version
+```
+
 ## Safety / السلامة
 
 استخدم الأداة فقط على الشبكات والأجهزة التي تملكها أو حصلت على إذن صريح
-لاختبارها.
+لاختبارها. هذه أداة دفاعية وإدارية: فحص واستطلاع وتوصيات إصلاح فقط،
+ولا تحتوي أي ميزات استغلال ثغرات أو تخمين كلمات مرور أو حجب خدمة
+أو إخفاء/تهرب أو اعتراض حركة مرور.
 
 Only use this tool on networks and devices you own or have explicit
-permission to test.
+permission to test. This is a defensive/administrative toolkit:
+auditing and remediation advice only — no exploitation, password
+guessing, denial of service, evasion, or traffic interception.
+
+Feature ideas were inspired by well-known network tools (Nmap's service
+detection, Angry IP Scanner's MAC/vendor columns and CSV export, Fing's
+open-port security posture, LibreNMS-style inventory/alerting, and
+TLS/DNS/header checkers); all code here is original.
 
 ## Tests
 

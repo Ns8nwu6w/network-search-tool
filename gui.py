@@ -22,19 +22,28 @@ from urllib.parse import parse_qs, urlparse
 
 from network_search import (
     COMMON_PORTS,
+    __version__,
     convert_units,
     country_by_ip,
     discover,
+    dns_security,
+    http_headers_check,
     local_info,
     lookup,
+    mac_vendor,
     mask_info,
+    merge_networks,
     parse_ports,
     ping_host,
     proxy_check,
+    recon_report,
     reverse_lookup,
     scan_ports,
+    split_subnet,
     subnet_info,
+    tls_check,
     traceroute,
+    wake_on_lan,
     whois_lookup,
 )
 
@@ -90,7 +99,8 @@ def handle_api(path: str, query: dict[str, list[str]]) -> tuple[int, dict]:
             if len(ports) > 1024:
                 return 400, {"ok": False, "error": "الحد الأقصى 1024 منفذًا في الفحص الواحد."}
             timeout = bounded_float(first(query, "timeout"), 1.0, 0.2, 3.0)
-            results = scan_ports(host, ports, timeout=timeout, workers=64)
+            banner = first(query, "banner") in {"1", "true", "yes"}
+            results = scan_ports(host, ports, timeout=timeout, workers=64, banner=banner)
             return 200, {"ok": True, "result": [asdict(result) for result in results]}
 
         simple_routes = {
@@ -99,6 +109,10 @@ def handle_api(path: str, query: dict[str, list[str]]) -> tuple[int, dict]:
             "/api/country": lambda target: country_by_ip(target),
             "/api/subnet": lambda target: subnet_info(target),
             "/api/mask": lambda target: mask_info(target),
+            "/api/tls": lambda target: tls_check(target),
+            "/api/headers": lambda target: http_headers_check(target),
+            "/api/dns-security": lambda target: dns_security(target),
+            "/api/mac": lambda target: mac_vendor(target),
         }
         if path in simple_routes:
             target = first(query, "target")
@@ -126,6 +140,41 @@ def handle_api(path: str, query: dict[str, list[str]]) -> tuple[int, dict]:
                 return 400, {"ok": False, "error": "اكتب القيمة والوحدة، مثل 100 Mbps."}
             return 200, {"ok": True, "result": convert_units(float(parts[0]), parts[1])}
 
+        if path == "/api/split":
+            target = first(query, "target")
+            if not target:
+                return 400, {"ok": False, "error": "أدخل الشبكة بصيغة CIDR، مثل 192.168.1.0/24."}
+            prefix_text = first(query, "prefix")
+            count_text = first(query, "count")
+            try:
+                prefix = int(prefix_text) if prefix_text else None
+                count = int(count_text) if count_text else None
+            except ValueError:
+                return 400, {"ok": False, "error": "البادئة والعدد يجب أن يكونا أرقامًا صحيحة."}
+            if prefix is None and count is None:
+                count = 4
+            return 200, {"ok": True, "result": split_subnet(target, new_prefix=prefix, count=count)}
+
+        if path == "/api/merge":
+            target = first(query, "target")
+            networks = [part.strip() for part in target.replace(",", " ").split() if part.strip()]
+            if not networks:
+                return 400, {"ok": False, "error": "أدخل شبكات CIDR مفصولة بمسافات أو فواصل."}
+            return 200, {"ok": True, "result": merge_networks(networks)}
+
+        if path == "/api/wol":
+            target = first(query, "target")
+            if not target:
+                return 400, {"ok": False, "error": "أدخل عنوان MAC للجهاز."}
+            broadcast = first(query, "broadcast", "255.255.255.255")
+            return 200, {"ok": True, "result": wake_on_lan(target, broadcast)}
+
+        if path == "/api/report":
+            target = first(query, "target")
+            if not target:
+                return 400, {"ok": False, "error": "أدخل اسم الجهاز أو النطاق أو عنوان IP."}
+            return 200, {"ok": True, "result": recon_report(target)}
+
         if path == "/api/proxy":
             proxy = first(query, "proxy")
             if not proxy:
@@ -139,7 +188,7 @@ def handle_api(path: str, query: dict[str, list[str]]) -> tuple[int, dict]:
 
 
 class GuiHandler(BaseHTTPRequestHandler):
-    server_version = "NetworkSearchTool/1.0"
+    server_version = f"NetworkSearchTool/{__version__}"
 
     def do_GET(self) -> None:  # noqa: N802 - required by BaseHTTPRequestHandler
         parsed = urlparse(self.path)

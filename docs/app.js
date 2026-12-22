@@ -32,7 +32,13 @@ const labels = {
   working: "يعمل", final_url: "الرابط النهائي", completed: "اكتمل", output: "الناتج",
   is_private: "خاص", is_loopback: "محلي Loopback", is_multicast: "بث متعدد", is_reserved: "محجوز",
   success: "ناجح", data: "البيانات", ttl: "TTL", ipv4: "IPv4", ipv6: "IPv6",
-  local_ip: "IP المحلي", addresses: "العناوين", reverse_pointer: "مؤشر البحث العكسي"
+  local_ip: "IP المحلي", addresses: "العناوين", reverse_pointer: "مؤشر البحث العكسي",
+  original_cidr: "الشبكة الأصلية", new_prefix: "البادئة الجديدة", subnet_count: "عدد الشبكات الفرعية",
+  subnets: "الشبكات الفرعية", input_networks: "الشبكات المدخلة", merged_count: "العدد بعد الدمج",
+  merged_networks: "الشبكات المدمجة", mac: "عنوان MAC", oui: "بادئة OUI", vendor: "المصنّع",
+  is_multicast: "بث متعدد", is_locally_administered: "مُدار محليًا", domain: "النطاق",
+  security_score: "درجة الأمان", grade: "التقدير", spf: "SPF", dmarc: "DMARC", caa: "CAA",
+  dnssec_present: "DNSSEC موجود", mx: "سجلات MX", records: "السجلات", findings: "الملاحظات والتوصيات"
 };
 
 let lastResultText = "";
@@ -405,6 +411,149 @@ function unitConverter(input) {
   };
 }
 
+function splitSubnet(cidr, splitValue) {
+  const base = networkCalculator(cidr);
+  const prefix = Number(base.cidr.split("/")[1]);
+  const networkInt = ipv4ToInt(base.network_address);
+  let newPrefix;
+  if (String(splitValue || "4").startsWith("/")) {
+    newPrefix = Number(String(splitValue).slice(1));
+  } else {
+    const count = Number(splitValue || 4);
+    if (!Number.isInteger(count) || count < 1 || count > 256) {
+      throw new Error("عدد الشبكات يجب أن يكون بين 1 و256.");
+    }
+    newPrefix = prefix + (count > 1 ? Math.ceil(Math.log2(count)) : 0);
+  }
+  if (!Number.isInteger(newPrefix) || newPrefix < prefix || newPrefix > 32) {
+    throw new Error(`البادئة الجديدة يجب أن تكون بين /${prefix} و/32.`);
+  }
+  const subnetCount = 2 ** (newPrefix - prefix);
+  if (subnetCount > 256) throw new Error("هذا ينتج أكثر من 256 شبكة فرعية؛ استخدم بادئة أصغر.");
+  const size = 2 ** (32 - newPrefix);
+  const subnets = Array.from({ length: subnetCount }, (_, index) =>
+    networkCalculator(`${intToIpv4((networkInt + index * size) >>> 0)}/${newPrefix}`));
+  return { original_cidr: base.cidr, new_prefix: `/${newPrefix}`, subnet_count: subnetCount, subnets };
+}
+
+function mergeNetworks(input) {
+  const parts = String(input || "").replaceAll(",", " ").split(/\s+/).filter(Boolean);
+  if (!parts.length) throw new Error("أدخل شبكات CIDR مفصولة بمسافات أو فواصل.");
+  let ranges = parts.map((part) => {
+    const info = networkCalculator(part);
+    const start = ipv4ToInt(info.network_address);
+    return { start, end: start + info.total_addresses - 1, cidr: info.cidr };
+  }).sort((a, b) => a.start - b.start);
+  // Merge overlapping/adjacent ranges, then decompose into CIDR blocks.
+  const mergedRanges = [];
+  for (const range of ranges) {
+    const last = mergedRanges[mergedRanges.length - 1];
+    if (last && range.start <= last.end + 1) last.end = Math.max(last.end, range.end);
+    else mergedRanges.push({ ...range });
+  }
+  const merged = [];
+  for (const range of mergedRanges) {
+    let start = range.start;
+    while (start <= range.end) {
+      let maxSize = start === 0 ? 2 ** 32 : (start & -start) >>> 0;
+      if (maxSize === 0) maxSize = 2 ** 32;
+      while (start + maxSize - 1 > range.end) maxSize /= 2;
+      const prefix = 32 - Math.log2(maxSize);
+      merged.push(`${intToIpv4(start >>> 0)}/${prefix}`);
+      start += maxSize;
+    }
+  }
+  return {
+    input_networks: ranges.map((range) => range.cidr),
+    merged_count: merged.length,
+    merged_networks: merged,
+    total_addresses: mergedRanges.reduce((sum, range) => sum + (range.end - range.start + 1), 0),
+  };
+}
+
+const MAC_VENDORS = {
+  "000C29": "VMware", "005056": "VMware", "080027": "Oracle VirtualBox",
+  "00155D": "Microsoft Hyper-V", "525400": "QEMU/KVM",
+  "B827EB": "Raspberry Pi Foundation", "DCA632": "Raspberry Pi Foundation",
+  "240AC4": "Espressif (ESP32/ESP8266)", "3C71BF": "Espressif (ESP32/ESP8266)",
+  "001A2B": "Cisco", "000142": "Cisco", "F866F2": "Cisco",
+  "001E58": "D-Link", "1C7EE5": "D-Link", "0026B9": "Dell", "F8BC12": "Dell",
+  "001E0B": "Hewlett Packard", "3C52A1": "HP", "001E67": "Intel", "0024D7": "Intel",
+  "0015E9": "Ubiquiti", "0418D6": "Ubiquiti", "24A43C": "Ubiquiti",
+  "4C5E0C": "MikroTik", "6C3B6B": "MikroTik", "001D0F": "TP-Link",
+  "50C7BF": "TP-Link", "A0F3C1": "TP-Link", "001E10": "Huawei",
+  "286ED4": "Huawei", "0017C2": "Netgear", "20E52A": "Netgear",
+  "3C0754": "Apple", "A8667F": "Apple", "F0D1A9": "Apple", "28CFDA": "Apple",
+  "001632": "Samsung", "5C3C27": "Samsung", "E8508B": "Samsung",
+  "64B310": "Xiaomi", "286C07": "Xiaomi", "34CE00": "Xiaomi",
+  "001A11": "Google", "F4F5D8": "Google", "0017FA": "Microsoft",
+  "281878": "Microsoft", "FC65DE": "Amazon", "44650D": "Amazon",
+  "000E58": "Sonos", "0017F0": "Sony", "0024BE": "Sony",
+  "001A80": "LG Electronics", "64BC0C": "LG Electronics",
+};
+
+function macVendor(mac) {
+  const cleaned = String(mac || "").replace(/[^0-9A-Fa-f]/g, "").toUpperCase();
+  if (cleaned.length !== 12) throw new Error("أدخل عنوان MAC صحيحًا، مثل AA:BB:CC:DD:EE:FF.");
+  const normalized = cleaned.match(/.{2}/g).join(":");
+  const oui = cleaned.slice(0, 6);
+  const firstOctet = parseInt(cleaned.slice(0, 2), 16);
+  return {
+    mac: normalized,
+    oui,
+    vendor: MAC_VENDORS[oui] || null,
+    is_multicast: Boolean(firstOctet & 1),
+    is_locally_administered: Boolean(firstOctet & 2),
+    note: MAC_VENDORS[oui] ? null : "المصنّع غير موجود في الجدول المحلي الصغير؛ لم يتم التخمين.",
+  };
+}
+
+async function dnsSecurity(domain) {
+  domain = normalizeTarget(domain);
+  if (!domain || isIp(domain)) throw new Error("أدخل اسم نطاق صحيحًا لفحص أمان DNS.");
+  const queries = [
+    ["A", domain, "A"], ["AAAA", domain, "AAAA"], ["MX", domain, "MX"],
+    ["NS", domain, "NS"], ["TXT", domain, "TXT"], ["CAA", domain, "CAA"],
+    ["DS", domain, "DS"], ["DNSKEY", domain, "DNSKEY"], ["DMARC", `_dmarc.${domain}`, "TXT"],
+  ];
+  const records = {};
+  await Promise.all(queries.map(async ([key, name, type]) => {
+    records[key] = await dnsQuery(name, type).catch(() => []);
+  }));
+  const texts = (key) => (records[key] || []).map((item) => String(item.data || "").replace(/^"|"$/g, ""));
+  const spf = texts("TXT").filter((value) => value.toLowerCase().startsWith("v=spf1"));
+  const dmarc = texts("DMARC").filter((value) => value.toLowerCase().startsWith("v=dmarc1"));
+  const caa = texts("CAA");
+  const findings = [];
+  let score = 0;
+  if (spf.length) {
+    score += 25;
+    if (spf[0].includes("+all")) { findings.push("SPF يستخدم +all ويسمح لأي أحد بالإرسال باسم النطاق؛ غيّره إلى -all أو ~all."); score -= 15; }
+    else if (spf[0].includes("?all")) { findings.push("SPF يستخدم ?all المحايد؛ فضّل -all أو ~all."); score -= 5; }
+  } else findings.push("لا يوجد سجل SPF؛ أضفه لتقليل انتحال البريد.");
+  if (dmarc.length) {
+    score += 30;
+    if (/\bp=none/i.test(dmarc[0])) { findings.push("سياسة DMARC هي p=none للمراقبة فقط؛ انتقل إلى quarantine/reject عند الجاهزية."); score -= 10; }
+    if (!dmarc[0].includes("rua=")) findings.push("DMARC بلا عنوان تقارير rua؛ أضفه لاستلام التقارير.");
+  } else findings.push("لا يوجد سجل DMARC عند _dmarc؛ أضفه لحماية النطاق من الانتحال.");
+  if (caa.length) score += 20;
+  else findings.push("لا يوجد سجل CAA؛ أضفه للتحكم بجهات إصدار الشهادات.");
+  const dnssec = Boolean(records.DS?.length || records.DNSKEY?.length);
+  if (dnssec) score += 15;
+  else findings.push("لا توجد سجلات DNSSEC؛ فعّلها عند المسجّل إن كانت مدعومة.");
+  if (records.MX?.length) score += 10;
+  else findings.push("لا توجد سجلات MX؛ هذا طبيعي فقط إن كان النطاق لا يستقبل بريدًا.");
+  score = Math.max(0, Math.min(100, score));
+  return {
+    domain, security_score: score,
+    grade: score >= 90 ? "A" : score >= 75 ? "B" : score >= 55 ? "C" : score >= 35 ? "D" : "F",
+    spf, dmarc, caa, dnssec_present: dnssec, mx: texts("MX"),
+    findings: findings.length ? findings : ["سجلات أمان DNS مكتملة في هذا الفحص الأساسي."],
+    records,
+  };
+}
+
+
 async function run(action) {
   setLoading(true);
   clearResult();
@@ -423,16 +572,23 @@ async function run(action) {
     else if (action === "network") result = networkCalculator(value("#network-cidr"));
     else if (action === "mask") result = maskCalculator(value("#mask-value"));
     else if (action === "units") result = unitConverter(value("#unit-value"));
+    else if (action === "dns-security") result = await dnsSecurity(value("#dnssec-target"));
+    else if (action === "split") result = splitSubnet(value("#split-cidr"), value("#split-value"));
+    else if (action === "merge") result = mergeNetworks(value("#merge-value"));
+    else if (action === "mac") result = macVendor(value("#mac-target"));
     else if (action === "local") {
       result = {
         local_version: "python3 gui.py",
         local_url: "http://127.0.0.1:8000",
         features: [
+          "تقرير استطلاع شامل مع درجة تعرّض وتوصيات",
           "اكتشاف أجهزة الشبكة المحلية",
           "Ping وTraceroute",
-          "فحص منافذ TCP والبروكسي",
-          "WHOIS وبحث IP وDNS",
-          "حاسبات الشبكة والقناع والوحدات",
+          "فحص منافذ TCP مع البانر وتصنيف المخاطر والبروكسي",
+          "فحص شهادة TLS وترويسات أمان HTTP",
+          "Wake-on-LAN لإيقاظ أجهزتك",
+          "WHOIS وبحث IP وDNS وأمان DNS",
+          "تقسيم ودمج الشبكات وحاسبات القناع والوحدات",
         ],
       };
     }
@@ -489,7 +645,16 @@ function cleanFieldValue(input) {
   } else if (input.id === "mask-value") {
     const match = cleaned.match(/\/?\d{1,2}\b|\d{1,3}(?:\.\d{1,3}){3}/);
     if (match) cleaned = match[0];
-  } else if (input.id === "network-cidr" || input.id === "discover-network") {
+  } else if (input.id === "mac-target") {
+    const match = cleaned.match(/(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}/);
+    if (match) cleaned = match[0];
+    else cleaned = cleaned.replace(/[^0-9A-Fa-f:-]/g, "");
+  } else if (input.id === "merge-value") {
+    cleaned = cleaned.replace(/[^0-9./, ]/g, " ").replace(/\s+/g, " ").trim();
+  } else if (input.id === "split-value") {
+    const match = cleaned.match(/\/?\d{1,3}/);
+    if (match) cleaned = match[0];
+  } else if (input.id === "network-cidr" || input.id === "discover-network" || input.id === "split-cidr") {
     const match = cleaned.match(/\d{1,3}(?:\.\d{1,3}){3}\/\d{1,2}/);
     if (match) cleaned = match[0];
   } else if (input.id === "ports-list") {
@@ -538,3 +703,34 @@ document.querySelectorAll("input").forEach((input) => {
   input.addEventListener("input", () => cleanFieldValue(input));
   input.addEventListener("change", () => cleanFieldValue(input));
 });
+
+function downloadResult(format) {
+  if (!lastResultText) {
+    showStatus("لا توجد نتيجة لتصديرها بعد.", "error");
+    return;
+  }
+  let content = lastResultText;
+  if (format === "csv") {
+    const rows = [["key", "value"]];
+    const walk = (item, prefix) => {
+      if (item && typeof item === "object" && !Array.isArray(item)) {
+        Object.entries(item).forEach(([key, val]) => walk(val, prefix ? `${prefix}.${key}` : key));
+      } else if (Array.isArray(item) && item.length && item.every((x) => x && typeof x === "object")) {
+        item.forEach((val, index) => walk(val, `${prefix}[${index}]`));
+      } else {
+        rows.push([prefix, Array.isArray(item) ? item.join("; ") : String(item ?? "")]);
+      }
+    };
+    walk(JSON.parse(lastResultText), "");
+    content = "\ufeff" + rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+  }
+  const blob = new Blob([content], { type: format === "csv" ? "text/csv;charset=utf-8" : "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `network-report.${format}`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showStatus(`تم تصدير النتيجة بصيغة ${format.toUpperCase()}.`, "success");
+}
+document.querySelector("#export-json")?.addEventListener("click", () => downloadResult("json"));
+document.querySelector("#export-csv")?.addEventListener("click", () => downloadResult("csv"));

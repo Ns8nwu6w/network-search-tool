@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="أداة عربية لبحث DNS وWHOIS ومعلومات IP وفحص مواقع الويب وحاسبات الشبكات من المتصفح.">
   <title>أداة بحث الشبكات</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <main class="shell">
@@ -13,12 +13,12 @@
       <div class="hero-icon" aria-hidden="true">⌁</div>
       <div>
         <h1>أداة بحث الشبكات</h1>
-        <p>WHOIS وDNS ومعلومات IP وقياس الاتصال وحاسبات الشبكات مباشرة من المتصفح.</p>
+        <p>استطلاع دفاعي من المتصفح: WHOIS وDNS وأمان DNS وتقسيم/دمج الشبكات ومصنّع MAC وقياس الاتصال وتصدير التقارير.</p>
       </div>
     </header>
 
     <section class="notice">
-      هذه نسخة المتصفح العامة. اكتشاف الشبكة المحلية وفحص المنافذ الداخلية وTraceroute وفحص البروكسي تحتاج النسخة المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى شبكتك الخاصة.
+      هذه نسخة المتصفح العامة. اكتشاف الشبكة المحلية وفحص المنافذ والبانر وTraceroute وفحص البروكسي وشهادة TLS وترويسات الأمان وWake-on-LAN والتقرير الشامل تحتاج النسخة المحلية، لأن المتصفح يمنع الصفحات العامة من الوصول إلى شبكتك الخاصة وقراءة الشهادات والترويسات.
     </section>
 
     <section class="grid">
@@ -117,8 +117,52 @@
       </article>
 
       <article class="card">
+        <h2>أمان DNS</h2>
+        <p>فحص SPF وDMARC وCAA وDNSSEC وMX مع درجة وتوصيات إصلاح.</p>
+        <label>
+          اسم النطاق
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="dnssec-target" type="text" placeholder="example.com">
+        </label>
+        <button type="button" data-action="dns-security">فحص أمان DNS</button>
+      </article>
+
+      <article class="card">
+        <h2>تقسيم الشبكة</h2>
+        <p>قسّم شبكة CIDR إلى شبكات فرعية متساوية بعدد أو بادئة جديدة.</p>
+        <label>
+          الشبكة CIDR
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="split-cidr" type="text" placeholder="192.168.1.0/24">
+        </label>
+        <label>
+          عدد الشبكات أو البادئة (مثال: 4 أو /26)
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="split-value" type="text" placeholder="4">
+        </label>
+        <button type="button" data-action="split">تقسيم</button>
+      </article>
+
+      <article class="card">
+        <h2>دمج الشبكات</h2>
+        <p>ادمج شبكات CIDR متجاورة في أصغر قائمة مكافئة.</p>
+        <label>
+          الشبكات مفصولة بمسافات
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="merge-value" type="text" placeholder="192.168.1.0/25 192.168.1.128/25">
+        </label>
+        <button type="button" data-action="merge">دمج</button>
+      </article>
+
+      <article class="card">
+        <h2>مصنّع MAC</h2>
+        <p>معرفة الشركة المصنّعة من بداية عنوان MAC دون اتصال.</p>
+        <label>
+          عنوان MAC
+          <input autocomplete="off" autocapitalize="none" spellcheck="false" id="mac-target" type="text" placeholder="B8:27:EB:00:00:01">
+        </label>
+        <button type="button" data-action="mac">معرفة المصنّع</button>
+      </article>
+
+      <article class="card">
         <h2>الأدوات المحلية</h2>
-        <p>Traceroute وفحص المنافذ والبروكسي واكتشاف الشبكة المحلية تعمل في النسخة المحلية:</p>
+        <p>التقرير الشامل وTLS وترويسات الأمان وبانر المنافذ وتصنيف مخاطرها وWake-on-LAN وTraceroute وفحص البروكسي واكتشاف الشبكة المحلية تعمل في النسخة المحلية:</p>
         <pre class="command" dir="ltr">python3 gui.py</pre>
         <button type="button" data-action="local">عرض التعليمات</button>
       </article>
@@ -127,12 +171,12 @@
     <section class="results" id="results" aria-live="polite">
       <div class="results-header">
         <h2>النتائج</h2>
-        <div class="results-actions"><button id="copy-results" class="secondary" type="button">نسخ النتيجة</button><button id="clear-results" class="secondary" type="button">مسح</button></div>
+        <div class="results-actions"><button id="copy-results" class="secondary" type="button">نسخ النتيجة</button><button id="export-json" class="secondary" type="button">تصدير JSON</button><button id="export-csv" class="secondary" type="button">تصدير CSV</button><button id="clear-results" class="secondary" type="button">مسح</button></div>
       </div>
       <div id="status" class="status">اختر عملية للبدء.</div>
       <div id="output" class="output"></div>
     </section>
   </main>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
